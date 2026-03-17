@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RISC-V Hub — 开放架构知识中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080b;--surface:#0d1117;--surface2:#161b22;--surface3:#1c2333;
+  --border:#21262d;--border2:#30363d;
+  --accent:#39d353;--accent-dim:rgba(57,211,83,0.12);--accent-border:rgba(57,211,83,0.25);
+  --blue:#58a6ff;--blue-dim:rgba(88,166,255,0.1);--blue-border:rgba(88,166,255,0.25);
+  --amber:#d29922;--amber-dim:rgba(210,153,34,0.1);--amber-border:rgba(210,153,34,0.25);
+  --red:#f85149;--purple:#bc8cff;--teal:#39c5cf;
+  --text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+  --radius:8px;--radius-lg:12px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  background:rgba(6,8,11,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  height:52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent);letter-spacing:0.03em}
+.logo-icon{width:28px;height:28px;background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:400;letter-spacing:0.06em}
+
+.topnav{display:flex;gap:2px}
+.topnav a{
+  font-family:var(--mono);font-size:11px;color:var(--text2);
+  padding:5px 10px;border-radius:5px;cursor:pointer;letter-spacing:0.04em;
+  transition:all 0.15s;border:1px solid transparent;text-decoration:none
+}
+.topnav a:hover{color:var(--text);background:var(--surface2)}
+.topnav a.active{color:var(--accent);background:var(--accent-dim);border-color:var(--accent-border)}
+
+/* ── HERO ── */
+.hero{
+  padding:72px 32px 60px;
+  background:linear-gradient(180deg,rgba(57,211,83,0.03) 0%,transparent 100%);
+  border-bottom:1px solid var(--border);
+  text-align:center;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--accent-dim);border:1px solid var(--accent-border);
+  border-radius:20px;padding:4px 12px;
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  margin-bottom:24px;letter-spacing:0.06em
+}
+.hero h1{
+  font-family:var(--mono);font-size:38px;font-weight:600;
+  color:var(--text);line-height:1.2;margin-bottom:16px;
+  letter-spacing:-0.01em
+}
+.hero h1 span{color:var(--accent)}
+.hero-sub{
+  font-size:16px;color:var(--text2);max-width:560px;margin:0 auto 40px;
+  font-weight:300;line-height:1.7
+}
+
+/* ── 6-CARD ENTRY ── */
+.entry-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  max-width:900px;margin:0 auto;
+}
+.entry-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:24px;cursor:pointer;
+  transition:all 0.2s;text-align:left;position:relative;overflow:hidden
+}
+.entry-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--card-accent,var(--accent));opacity:0;transition:opacity 0.2s
+}
+.entry-card:hover{border-color:var(--card-accent,var(--accent));background:var(--surface2)}
+.entry-card:hover::before{opacity:1}
+.entry-num{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:8px}
+.entry-icon{font-size:24px;margin-bottom:12px}
+.entry-title{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.entry-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.entry-arrow{
+  position:absolute;bottom:16px;right:16px;
+  color:var(--text3);font-size:16px;transition:all 0.15s
+}
+.entry-card:hover .entry-arrow{color:var(--card-accent,var(--accent));transform:translate(2px,-2px)}
+
+/* ── LAYOUT ── */
+.page{display:none}
+.page.active{display:block}
+.page-inner{max-width:960px;margin:0 auto;padding:40px 32px 80px}
+
+/* ── SECTION HEADER ── */
+.page-header{margin-bottom:36px}
+.page-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.page-title{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--text)}
+.page-title span{color:var(--accent)}
+.page-subtitle{font-size:13px;color:var(--text2);font-family:var(--mono);letter-spacing:0.02em}
+.back-btn{
+  font-family:var(--mono);font-size:11px;color:var(--text2);
+  background:var(--surface2);border:1px solid var(--border);
+  padding:6px 12px;border-radius:5px;cursor:pointer;transition:all 0.15s
+}
+.back-btn:hover{color:var(--text);border-color:var(--border2)}
+
+/* ── PROSE BLOCKS ── */
+.prose-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:24px;margin-bottom:16px
+}
+.prose-block h3{font-family:var(--mono);font-size:14px;color:var(--accent);margin-bottom:10px;font-weight:500}
+.prose-block p{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:8px}
+.prose-block p:last-child{margin-bottom:0}
+.prose-block strong{color:var(--text);font-weight:500}
+.code-inline{font-family:var(--mono);font-size:11px;background:rgba(57,211,83,0.08);color:var(--accent);padding:1px 5px;border-radius:3px}
+
+/* ── SPEC CARDS ── */
+.spec-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:12px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;
+  cursor:pointer;transition:border-color 0.15s
+}
+.spec-card:hover{border-color:var(--blue-border)}
+.spec-type{
+  width:44px;height:44px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-family:var(--mono);font-size:10px;font-weight:600;flex-shrink:0
+}
+.spec-type.pdf{background:rgba(248,81,73,0.1);color:var(--red);border:1px solid rgba(248,81,73,0.2)}
+.spec-type.web{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.spec-type.gh{background:var(--surface3);color:var(--text2);border:1px solid var(--border)}
+.spec-info{}
+.spec-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.spec-who{font-size:12px;color:var(--blue);margin-bottom:4px}
+.spec-desc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.spec-tags{display:flex;flex-wrap:wrap;gap:6px}
+.spec-tag{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:3px}
+.tag-green{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border)}
+.tag-blue{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.tag-amber{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border)}
+.spec-difficulty{font-family:var(--mono);font-size:11px;color:var(--text2);text-align:right;white-space:nowrap}
+.spec-diff-label{font-size:10px;color:var(--text3);margin-bottom:4px}
+
+/* ── EXT TABLE ── */
+.ext-table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:12px}
+.ext-table th{
+  font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.08em;
+  text-transform:uppercase;border-bottom:1px solid var(--border);padding:8px 12px;text-align:left
+}
+.ext-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top}
+.ext-table tr:hover td{background:var(--surface2)}
+.ext-letter{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent)}
+.ext-full-name{color:var(--text);font-size:12px}
+.ext-desc-cell{color:var(--text2);font-size:11px;line-height:1.6}
+.ext-status-cell .spec-tag{display:inline-block}
+
+/* ── HW TABLE ── */
+.hw-table-wrap{overflow-x:auto;margin-bottom:24px}
+.hw-table{width:100%;border-collapse:collapse;font-size:12px;min-width:800px}
+.hw-table th{
+  font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.06em;
+  text-transform:uppercase;border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;
+  white-space:nowrap
+}
+.hw-table td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top}
+.hw-table tr:hover td{background:var(--surface2)}
+.hw-proj{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent)}
+.hw-org{font-size:11px;color:var(--text2)}
+.hw-link{font-size:10px;font-family:var(--mono);color:var(--blue);cursor:pointer}
+.hw-link:hover{text-decoration:underline}
+.hw-active{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px rgba(57,211,83,0.5);margin-right:5px}
+.hw-inactive{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--text3);margin-right:5px}
+.use-tag{
+  display:inline-block;font-size:9px;font-family:var(--mono);
+  padding:1px 5px;border-radius:2px;margin:1px 2px 1px 0;
+  background:var(--surface3);color:var(--text2);border:1px solid var(--border)
+}
+.use-tag.good{background:rgba(57,211,83,0.07);color:var(--accent);border-color:var(--accent-border)}
+
+/* ── TOOL BLOCKS ── */
+.tool-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden
+}
+.tool-head{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between
+}
+.tool-title{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text)}
+.tool-badges{display:flex;gap:6px}
+.tool-body{padding:16px 20px}
+.tool-desc{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px}
+.code-block{
+  background:rgba(0,0,0,0.4);border:1px solid var(--border);
+  border-radius:6px;padding:12px 14px;font-family:var(--mono);font-size:11px;
+  color:var(--accent);line-height:1.8;margin-bottom:12px;overflow-x:auto
+}
+.code-block .comment{color:var(--text3)}
+.code-block .flag{color:var(--blue)}
+.code-block .val{color:var(--amber)}
+.tool-links{display:flex;flex-wrap:wrap;gap:8px}
+.tool-link{
+  font-size:11px;font-family:var(--mono);color:var(--blue);
+  background:var(--blue-dim);border:1px solid var(--blue-border);
+  padding:3px 9px;border-radius:4px;cursor:pointer;transition:all 0.12s
+}
+.tool-link:hover{background:rgba(88,166,255,0.2)}
+
+/* ── ROADMAP ── */
+.roadmap-tabs{display:flex;gap:8px;margin-bottom:24px}
+.road-tab{
+  font-family:var(--mono);font-size:11px;padding:7px 14px;border-radius:5px;
+  cursor:pointer;border:1px solid var(--border);color:var(--text2);
+  background:var(--surface);transition:all 0.15s
+}
+.road-tab:hover{color:var(--text);border-color:var(--border2)}
+.road-tab.active{color:var(--accent);background:var(--accent-dim);border-color:var(--accent-border)}
+.roadmap-path{display:none}
+.roadmap-path.active{display:block}
+.road-step{
+  display:flex;gap:16px;margin-bottom:16px;position:relative
+}
+.road-step::before{
+  content:'';position:absolute;left:19px;top:42px;bottom:-16px;
+  width:1px;background:var(--border)
+}
+.road-step:last-child::before{display:none}
+.road-num{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--surface3);border:1px solid var(--border);
+  font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+.road-content{flex:1;padding-top:6px}
+.road-title{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px}
+.road-desc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:6px}
+.road-links{display:flex;gap:8px;flex-wrap:wrap}
+.road-link{font-size:10px;font-family:var(--mono);color:var(--blue);cursor:pointer}
+.road-link:hover{text-decoration:underline}
+
+/* ── COMPARE TABLE ── */
+.cmp-section{margin-bottom:32px}
+.cmp-title{font-family:var(--mono);font-size:13px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.cmp-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.cmp-table-wrap{overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{
+  font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.06em;
+  text-transform:uppercase;padding:8px 14px;text-align:left;background:var(--surface);
+  border:1px solid var(--border)
+}
+.cmp-table td{
+  padding:10px 14px;border:1px solid var(--border2);
+  vertical-align:top;line-height:1.6;color:var(--text2)
+}
+.cmp-table td:first-child{font-family:var(--mono);font-weight:500;color:var(--accent);white-space:nowrap;background:var(--surface)}
+.cmp-table tr:hover td:not(:first-child){background:var(--surface2)}
+.cmp-best{color:var(--accent);font-family:var(--mono);font-size:11px}
+.cmp-ok{color:var(--text2);font-size:11px}
+.cmp-bad{color:var(--text3);font-size:11px}
+
+/* ── NEWS ── */
+.news-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.news-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.news-tab{
+  font-family:var(--mono);font-size:10px;padding:5px 10px;
+  border:1px solid var(--border);border-radius:4px;color:var(--text2);
+  cursor:pointer;background:var(--surface);transition:all 0.12s;letter-spacing:0.04em
+}
+.news-tab:hover{color:var(--text);border-color:var(--border2)}
+.news-tab.active{color:var(--accent);background:var(--accent-dim);border-color:var(--accent-border)}
+.news-fetch{
+  font-family:var(--mono);font-size:11px;padding:7px 16px;
+  background:var(--accent-dim);border:1px solid var(--accent-border);
+  color:var(--accent);border-radius:5px;cursor:pointer;transition:all 0.15s
+}
+.news-fetch:hover{background:rgba(57,211,83,0.2)}
+.news-fetch:disabled{opacity:0.4;cursor:not-allowed}
+.news-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.news-item{padding:18px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.12s}
+.news-item:last-child{border-bottom:none}
+.news-item:hover{background:var(--surface2)}
+.news-category{font-family:var(--mono);font-size:10px;margin-bottom:6px}
+.news-headline{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px;line-height:1.5}
+.news-summary{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:8px}
+.news-meaning{
+  font-size:11px;color:var(--accent);font-style:italic;
+  padding:8px 10px;background:var(--accent-dim);border-radius:4px;
+  border-left:2px solid var(--accent);margin-bottom:8px
+}
+.news-source{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.news-empty{padding:48px;text-align:center;color:var(--text2);font-family:var(--mono);font-size:12px}
+.news-loading{padding:48px;text-align:center;color:var(--accent);font-family:var(--mono);font-size:12px}
+@keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+.loading-dots span{animation:pulse 1.4s ease-in-out infinite}
+.loading-dots span:nth-child(2){animation-delay:0.2s}
+.loading-dots span:nth-child(3){animation-delay:0.4s}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* ── GRID UTILS ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+.info-card h4{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:8px;font-weight:500}
+.info-card p{font-size:12px;color:var(--text2);line-height:1.7}
+.info-card.blue{border-color:var(--blue-border)}
+.info-card.blue h4{color:var(--blue)}
+.info-card.amber{border-color:var(--amber-border)}
+.info-card.amber h4{color:var(--amber)}
+
+/* ── SUB-NAV PILLS ── */
+.sub-nav{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+.sub-pill{
+  font-family:var(--mono);font-size:11px;padding:5px 12px;
+  border:1px solid var(--border);border-radius:20px;color:var(--text2);
+  cursor:pointer;background:var(--surface);transition:all 0.12s
+}
+.sub-pill:hover{color:var(--text);border-color:var(--border2)}
+.sub-pill.active{color:var(--accent);background:var(--accent-dim);border-color:var(--accent-border)}
+
+/* ── CALLOUT ── */
+.callout{
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;
+  display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.7
+}
+.callout.green{background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--text)}
+.callout.blue{background:var(--blue-dim);border:1px solid var(--blue-border);color:var(--text)}
+.callout.amber{background:var(--amber-dim);border:1px solid var(--amber-border);color:var(--text)}
+.callout-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* ── MOBILE ── */
+@media(max-width:700px){
+  .topbar{padding:0 16px}
+  .topnav{display:none}
+  .hero{padding:40px 16px 36px}
+  .hero h1{font-size:26px}
+  .entry-grid{grid-template-columns:1fr 1fr}
+  .page-inner{padding:24px 16px 60px}
+  .two-col,.three-col{grid-template-columns:1fr}
+}
+@media(max-width:480px){.entry-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">⬡</div>
+    RISC-V HUB
+    <span class="logo-sub">// OPEN ISA</span>
+  </div>
+  <nav class="topnav">
+    <a class="active" onclick="showHome()">首页</a>
+    <a onclick="showPage('intro')">入门</a>
+    <a onclick="showPage('specs')">规范</a>
+    <a onclick="showPage('tech')">技术</a>
+    <a onclick="showPage('dev')">开发</a>
+    <a onclick="showPage('hw')">硬件</a>
+    <a onclick="showPage('news')">动态</a>
+    <a onclick="showPage('roadmap')">路径</a>
+    <a onclick="showPage('compare')">对比</a>
+  </nav>
+</header>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-eyebrow">▶ Open ISA · Free to Implement · No Royalties</div>
+    <h1>理解 <span>RISC-V</span><br>从问题出发</h1>
+    <p class="hero-sub">不是资料收集站，而是帮你真正起步的知识中心。选择你最关心的问题。</p>
+
+    <div class="entry-grid">
+      <div class="entry-card" style="--card-accent:var(--accent)" onclick="showPage('intro')">
+        <div class="entry-num">01</div>
+        <div class="entry-icon">⬡</div>
+        <div class="entry-title">RISC-V 是什么？</div>
+        <div class="entry-desc">起源、设计哲学、为什么它和 ARM/x86 不一样</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+      <div class="entry-card" style="--card-accent:var(--blue)" onclick="showPage('roadmap')">
+        <div class="entry-num">02</div>
+        <div class="entry-icon">🗺</div>
+        <div class="entry-title">怎么开始学？</div>
+        <div class="entry-desc">三条路径：零基础 · 软件开发 · 硬件设计</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+      <div class="entry-card" style="--card-accent:var(--red)" onclick="showPage('specs')">
+        <div class="entry-num">03</div>
+        <div class="entry-icon">📄</div>
+        <div class="entry-title">看哪些官方规范？</div>
+        <div class="entry-desc">每份 spec 解决什么问题，适合谁，怎么读</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+      <div class="entry-card" style="--card-accent:var(--purple)" onclick="showPage('dev')">
+        <div class="entry-num">04</div>
+        <div class="entry-icon">💻</div>
+        <div class="entry-title">怎么做开发？</div>
+        <div class="entry-desc">GCC · LLVM · QEMU · 第一个 Hello World</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+      <div class="entry-card" style="--card-accent:var(--teal)" onclick="showPage('hw')">
+        <div class="entry-num">05</div>
+        <div class="entry-icon">🔲</div>
+        <div class="entry-title">有哪些开源核和项目？</div>
+        <div class="entry-desc">PicoRV32 · CVA6 · SweRV · BOOM — 哪个适合你</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+      <div class="entry-card" style="--card-accent:var(--amber)" onclick="showPage('news')">
+        <div class="entry-num">06</div>
+        <div class="entry-icon">📡</div>
+        <div class="entry-title">最近有什么值得关注？</div>
+        <div class="entry-desc">产业新闻 · AI 相关 · NVIDIA CUDA · 中国生态</div>
+        <div class="entry-arrow">↗</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════ 入门 ═══════════════ -->
+<div id="page-intro" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 入门与<span>官方资料</span></div>
+        <div class="page-subtitle">what · why · ISA · extensions · where to start</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <span class="callout-icon">⬡</span>
+    <div>RISC-V International 的所有规范均<strong>公开、免费</strong>，无需注册或付费。这是 RISC-V 与 ARM、x86 最根本的不同之一。看官方 spec 是最可靠的学习方式，不是营销文章。</div>
+  </div>
+
+  <div class="two-col">
+    <div class="prose-block">
+      <h3>它是什么？</h3>
+      <p>RISC-V（读作"risk-five"）是一种<strong>开放、免版税的指令集架构（ISA）</strong>。ISA 定义了处理器能执行哪些指令——它是软件和硬件之间的合约。</p>
+      <p>任何人、任何公司都可以<strong>免费实现</strong> RISC-V，无需向任何机构支付授权费。这使它成为研究、教学和商业产品的理想基础。</p>
+    </div>
+    <div class="prose-block">
+      <h3>为什么会出现？</h3>
+      <p>2010 年，加州大学伯克利分校的 Patterson & Asanović 团队需要一个可用于研究的 ISA，但现有的商业 ISA（ARM、x86、MIPS）都有专利和授权限制。</p>
+      <p>他们决定<strong>从零设计</strong>，目标是：架构简洁、模块化、适合教学和工业，且永久开放。RISC-V v1 于 2011 年完成首次流片验证。</p>
+    </div>
+  </div>
+
+  <div class="prose-block">
+    <h3>ISA 是什么？为什么它重要？</h3>
+    <p>ISA（Instruction Set Architecture，指令集架构）定义了：<strong>处理器有哪些寄存器、能执行哪些操作、内存如何寻址、异常如何处理</strong>。</p>
+    <p>ISA 是软件和硬件的分界线。同一套 ISA 可以有无数种不同的硬件实现（高性能/低功耗/FPGA），上面运行的软件（操作系统、编译器、应用程序）却不需要修改。</p>
+    <p>RISC-V 的 ISA 分为两卷规范：<strong>非特权架构</strong>（用户态指令集）和<strong>特权架构</strong>（操作系统/虚拟化所需的机制）。</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prose-block">
+    <h3>基础整数指令集</h3>
+    <p>RISC-V 的基础是几个"基础整数 ISA"，按地址宽度区分：</p>
+    <div style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div style="background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:12px">
+        <div style="font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:6px">RV32I</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.7">32-bit 地址空间 · 32 个通用寄存器 · 最适合嵌入式/微控制器</div>
+      </div>
+      <div style="background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:12px">
+        <div style="font-family:var(--mono);font-size:13px;color:var(--blue);margin-bottom:6px">RV64I</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.7">64-bit 地址空间 · 支持 Linux · 服务器/应用处理器主流选择</div>
+      </div>
+      <div style="background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:12px">
+        <div style="font-family:var(--mono);font-size:13px;color:var(--text2);margin-bottom:6px">RV32E</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.7">精简版 32-bit · 只有 16 个寄存器 · 极低功耗微控制器专用</div>
+      </div>
+    </div>
+    <p>这些基础 ISA 只包含整数操作、内存访问、控制流——极度精简，可在最小硬件上实现。</p>
+  </div>
+
+  <div class="prose-block">
+    <h3>标准扩展是什么？为什么要用字母表示？</h3>
+    <p>RISC-V 的模块化通过"扩展字母"表达：每个功能模块是可选的，用一个字母（或以 Z 开头的名称）标识。这样处理器设计者可以<strong>只选择需要的功能</strong>，不被迫携带不需要的指令。</p>
+    <p>最常见的组合是 <span class="code-inline">RV64GC</span>：G = IMAFD（通用基础扩展集合）+ C（压缩指令）。这是 Linux 对 RISC-V 的最低要求，也是大多数开发板的配置。</p>
+    <p>完整扩展表见"<a onclick="showPage('tech')" style="color:var(--blue);cursor:pointer">技术细节</a>"页面。</p>
+  </div>
+
+  <div class="callout blue">
+    <span class="callout-icon">📌</span>
+    <div><strong>为什么要看 specs，而不是博客文章？</strong> 博客文章可能过时、不精确或有商业立场。官方 spec 是唯一权威来源，定义了什么是"正确行为"。遇到不确定时，以 spec 为准。</div>
+  </div>
+
+  <div class="prose-block">
+    <h3>官方文档入口汇总</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface3);border-radius:6px;border:1px solid var(--border)">
+        <div><div style="font-family:var(--mono);font-size:12px;color:var(--text)">riscv.org — 官方主站</div><div style="font-size:11px;color:var(--text2)">RISC-V International 官网，会员、新闻、活动</div></div>
+        <span class="tool-link" onclick="openLink('https://riscv.org')">访问 →</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface3);border-radius:6px;border:1px solid var(--border)">
+        <div><div style="font-family:var(--mono);font-size:12px;color:var(--text)">riscv.org/specifications/ratified</div><div style="font-size:11px;color:var(--text2)">所有已批准规范的完整列表，是查找权威 spec 的起点</div></div>
+        <span class="tool-link" onclick="openLink('https://riscv.org/specifications/ratified/')">访问 →</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface3);border-radius:6px;border:1px solid var(--border)">
+        <div><div style="font-family:var(--mono);font-size:12px;color:var(--text)">github.com/riscv/riscv-isa-manual</div><div style="font-size:11px;color:var(--text2)">ISA 规范源码，Releases 页可下载最新 PDF</div></div>
+        <span class="tool-link" onclick="openLink('https://github.com/riscv/riscv-isa-manual/releases/latest')">访问 →</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 规范解读 ═══════════════ -->
+<div id="page-specs" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 规范<span>解读中心</span></div>
+        <div class="page-subtitle">每份 spec 解决什么 · 适合谁 · 怎么读 · 难点在哪</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <span class="callout-icon">⚠</span>
+    <div>RISC-V 正在用 <strong>Profile 机制</strong>管理兼容性。Profile（如 RVA23）定义了一组必须支持的扩展组合，使得"为 RVA23 兼容硬件编写的软件"可以在所有 RVA23 硬件上运行。理解这一点，才能明白为什么不能只记一串扩展字母。</div>
+  </div>
+
+  <div class="prose-block" style="margin-bottom:24px">
+    <h3>推荐阅读顺序</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <span style="font-family:var(--mono);font-size:11px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border);padding:3px 8px;border-radius:4px">① Unprivileged Spec</span>
+      <span style="color:var(--text3);align-self:center">→</span>
+      <span style="font-family:var(--mono);font-size:11px;background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border);padding:3px 8px;border-radius:4px">② ABI Spec</span>
+      <span style="color:var(--text3);align-self:center">→</span>
+      <span style="font-family:var(--mono);font-size:11px;background:var(--surface3);color:var(--text2);border:1px solid var(--border);padding:3px 8px;border-radius:4px">③ Privileged Spec</span>
+      <span style="color:var(--text3);align-self:center">→</span>
+      <span style="font-family:var(--mono);font-size:11px;background:var(--surface3);color:var(--text2);border:1px solid var(--border);padding:3px 8px;border-radius:4px">④ Vector Spec</span>
+      <span style="color:var(--text3);align-self:center">→</span>
+      <span style="font-family:var(--mono);font-size:11px;background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border);padding:3px 8px;border-radius:4px">⑤ Profiles</span>
+    </div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv/riscv-isa-manual/releases/latest')">
+    <div class="spec-type pdf">PDF</div>
+    <div class="spec-info">
+      <div class="spec-name">Unprivileged ISA Specification（非特权架构规范）</div>
+      <div class="spec-who">适合：所有人。这是最基础的入口。</div>
+      <div class="spec-desc">定义了用户态可见的所有内容：基础整数 ISA（RV32I/RV64I）、标准扩展（M/A/F/D/C/V 等）、CSR 访问指令、浮点规则。<br>
+      <strong>解决的问题：</strong>"这个处理器能执行什么指令？指令编码是什么？行为如何？"<br>
+      <strong>难点：</strong>内存模型（RVWMO）和浮点 NaN boxing 规则初读容易跳过，但它们在多核/异构系统里非常重要。</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified</span>
+        <span class="spec-tag tag-blue">ISA 基础</span>
+        <span class="spec-tag tag-blue">必读</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐☆☆</div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv/riscv-isa-manual/releases/latest')">
+    <div class="spec-type pdf">PDF</div>
+    <div class="spec-info">
+      <div class="spec-name">Privileged Architecture Specification（特权架构规范）</div>
+      <div class="spec-who">适合：OS 开发者、固件工程师、虚拟化研究者</div>
+      <div class="spec-desc">定义 Machine / Supervisor / User 三种特权级，Trap 和 Interrupt 机制，物理内存保护（PMP），Sv32/Sv39/Sv48 页表格式，CLINT/PLIC 中断控制器接口。<br>
+      <strong>解决的问题：</strong>"操作系统怎么管理硬件？系统调用如何实现？中断如何处理？"<br>
+      <strong>难点：</strong>mstatus/sstatus CSR 的位域定义，以及异常委托机制（medeleg/mideleg）初读令人困惑。</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified</span>
+        <span class="spec-tag tag-blue">OS/固件</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐⭐☆</div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv/riscv-v-spec')">
+    <div class="spec-type gh">GH</div>
+    <div class="spec-info">
+      <div class="spec-name">Vector Extension Specification（向量扩展规范）v1.0</div>
+      <div class="spec-who">适合：需要 SIMD/向量计算、AI 推理加速的工程师</div>
+      <div class="spec-desc">定义 32 个向量寄存器 v0–v31，VLEN（寄存器位宽）、LMUL（寄存器分组）、SEW（元素宽度）三个核心参数，以及向量整数、浮点、掩码、规约、置换操作。<br>
+      <strong>解决的问题：</strong>"如何高效处理大批量数据（图像、音频、矩阵）？"<br>
+      <strong>难点：</strong>VLEN/LMUL/VTYPE 的关系初看复杂。关键：先理解 VLEN 是实现决定的，LMUL 是你控制的，SEW 是每次操作的粒度。</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified v1.0</span>
+        <span class="spec-tag tag-blue">向量/AI</span>
+        <span class="spec-tag tag-amber">RVA23 必选</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐⭐⭐</div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv/riscv-profiles')">
+    <div class="spec-type gh">GH</div>
+    <div class="spec-info">
+      <div class="spec-name">RISC-V Profiles（RVA22 / RVA23 / RVB23）</div>
+      <div class="spec-who">适合：了解 RISC-V 生态兼容性机制的人</div>
+      <div class="spec-desc">Profile 定义了一组<strong>必须共同支持</strong>的扩展集合，解决了"有哪些扩展字母就能跑这个软件？"的可移植性问题。<br>
+      <strong>RVA23</strong>（Application Processor Profile 2023）是目前最重要的，Ubuntu 从 25.10 起要求 RVA23。Alibaba C930、SiFive P870 均对齐此 profile。<br>
+      <strong>RVB23</strong>（Embedded Profile）针对嵌入式场景。</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified</span>
+        <span class="spec-tag tag-amber">生态关键</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐☆☆</div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv-non-isa/riscv-abi-spec')">
+    <div class="spec-type pdf">PDF</div>
+    <div class="spec-info">
+      <div class="spec-name">RISC-V ABI Specification（psABI）</div>
+      <div class="spec-who">适合：编译器工程师、汇编程序员、需要跨语言调用的开发者</div>
+      <div class="spec-desc">定义函数调用约定（参数/返回值寄存器分配）、寄存器使用约定（caller/callee saved）、ELF 目标文件格式、动态链接规则。<br>
+      <strong>解决的问题：</strong>"C 函数调用时参数放在哪个寄存器？如何写汇编与 C 互调？"</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified</span>
+        <span class="spec-tag tag-blue">编译器/汇编</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐☆☆</div>
+  </div>
+
+  <div class="spec-card" onclick="openLink('https://github.com/riscv-non-isa/riscv-sbi-doc')">
+    <div class="spec-type gh">GH</div>
+    <div class="spec-info">
+      <div class="spec-name">SBI Specification（Supervisor Binary Interface）v2.0</div>
+      <div class="spec-who">适合：写 bootloader、操作系统、OpenSBI 的工程师</div>
+      <div class="spec-desc">定义 S-mode（操作系统）与 M-mode（固件/OpenSBI）之间的接口规范。类似 ARM 的 PSCI 或 x86 的 BIOS/UEFI，但更简洁。<br>
+      <strong>解决的问题：</strong>"Linux 内核如何调用底层固件重启系统、获取 hart 信息？"</div>
+      <div class="spec-tags">
+        <span class="spec-tag tag-green">✓ Ratified v2.0</span>
+        <span class="spec-tag tag-blue">固件/OS</span>
+      </div>
+    </div>
+    <div class="spec-difficulty"><div class="spec-diff-label">难度</div>⭐⭐⭐☆</div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 技术细节 ═══════════════ -->
+<div id="page-tech" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 技术<span>细节</span></div>
+        <div class="page-subtitle">ISA · Extensions · Privilege · Memory Model · Vector</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="sub-nav" id="tech-subnav">
+    <span class="sub-pill active" onclick="showTechSub('extensions',this)">标准扩展</span>
+    <span class="sub-pill" onclick="showTechSub('arch',this)">架构机制</span>
+    <span class="sub-pill" onclick="showTechSub('vector',this)">向量扩展</span>
+    <span class="sub-pill" onclick="showTechSub('memory',this)">内存模型</span>
+  </div>
+
+  <div id="tech-extensions" class="tech-sub">
+    <table class="ext-table">
+      <thead><tr><th>扩展</th><th>全名</th><th>说明</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ext-letter">M</span></td><td class="ext-full-name">Integer Multiply/Divide</td><td class="ext-desc-cell">MUL MULH MULHU MULHSU DIV DIVU REM REMU。RV64 额外提供 *W 字操作变体。若无此扩展，乘除法须软件模拟。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">A</span></td><td class="ext-full-name">Atomic Instructions</td><td class="ext-desc-cell">LR/SC（Load-Reserved / Store-Conditional）保证原子读-改-写；AMO 系列（AMOSWAP/AMOADD/AMOAND/AMOOR/AMOXOR/AMOMAX/AMOMIN）。多核同步不可缺少。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">F</span></td><td class="ext-full-name">Single-Precision Float</td><td class="ext-desc-cell">32 个独立 f 寄存器（32-bit），IEEE 754-2008，5 种舍入模式，支持 FMA（融合乘加）。注意 RISC-V 浮点有 NaN boxing 规则，将 32-bit 值存入 64-bit 寄存器时有特定填充约定。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">D</span></td><td class="ext-full-name">Double-Precision Float</td><td class="ext-desc-cell">f 寄存器扩展为 64-bit（依赖 F）。FLD/FSD 访存，FCVT 双向转换。NaN boxing 规则延伸到 64-bit 寄存器中存 32-bit 值的情形。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">C</span></td><td class="ext-full-name">Compressed Instructions</td><td class="ext-desc-cell">将常用指令压缩为 16-bit 编码（保留与 32-bit 编码的兼容性），减少约 25-30% 代码大小，代码密度接近 ARM Thumb2。16-bit 和 32-bit 指令可混用，硬件解码器无缝处理。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">V</span></td><td class="ext-full-name">Vector Extension v1.0</td><td class="ext-desc-cell">32 个向量寄存器 v0–v31，可变 VLEN，LMUL 分组，SEW 元素宽度。向量整数/浮点/掩码/规约/Segment load-store。RVA23 Profile 必选。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">H</span></td><td class="ext-full-name">Hypervisor Extension</td><td class="ext-desc-cell">增加 VS/VU 模式（虚拟化 S/U 模式），支持嵌套页表，HTINST/HTVAL 寄存器，hfence 指令。Linux KVM on RISC-V 依赖此扩展。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">Zicsr</span></td><td class="ext-full-name">CSR Instructions</td><td class="ext-desc-cell">CSRRW / CSRRS / CSRRC 及立即数变体，从 I 基础 ISA 独立出来作为可选子集。控制状态寄存器（CSR）是访问处理器配置和状态的唯一途径。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">Zbb</span></td><td class="ext-full-name">Basic Bit-manipulation</td><td class="ext-desc-cell">CLZ（前导零计数）/ CTZ（尾零计数）/ CPOP（置位计数）/ ANDN / ORN / XNOR / MAX / MIN / REV8（字节序反转）/ ORC.B（或-规约到字节）等。密码学和压缩算法常用。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+        <tr><td><span class="ext-letter">Zvfh</span></td><td class="ext-full-name">Vector FP16 Half-Precision</td><td class="ext-desc-cell">向量半精度浮点。AI/ML 推理加速的关键扩展，16-bit 浮点在神经网络中广泛使用。RVA23 Profile 必选项之一。</td><td><span class="spec-tag tag-green" style="font-size:9px">✓ Ratified</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tech-arch" class="tech-sub" style="display:none">
+    <div class="two-col">
+      <div class="prose-block">
+        <h3>特权级（Privilege Levels）</h3>
+        <p>RISC-V 定义三个特权级：<strong>Machine (M)</strong>、<strong>Supervisor (S)</strong>、<strong>User (U)</strong>。所有实现都必须有 M 模式。</p>
+        <p>M 模式权限最高，可访问所有硬件资源，通常运行 OpenSBI 等固件。S 模式运行操作系统内核。U 模式运行用户程序。</p>
+        <p>H 扩展在 S 和 U 之上增加 <strong>VS / VU</strong>（虚拟化 S/U 模式），支持 KVM 等 hypervisor。</p>
+      </div>
+      <div class="prose-block">
+        <h3>异常与中断</h3>
+        <p>RISC-V 统称为 Trap（陷阱）。<strong>Exception</strong>（同步）由当前指令触发，如非法指令、缺页、系统调用（ecall）。<strong>Interrupt</strong>（异步）由外部事件触发，如定时器、外设。</p>
+        <p>Trap 默认路由到 M 模式处理。通过 <span class="code-inline">medeleg / mideleg</span> 寄存器，可将特定 trap 委托给 S 模式处理，避免每次都进 M 模式。</p>
+      </div>
+    </div>
+    <div class="prose-block">
+      <h3>CSR（控制状态寄存器）</h3>
+      <p>CSR 是访问处理器状态的窗口，每个 CSR 有 12-bit 地址。常见 CSR 包括：<span class="code-inline">mstatus</span>（全局中断使能和模式位）、<span class="code-inline">mepc</span>（异常返回地址）、<span class="code-inline">mcause</span>（异常原因码）、<span class="code-inline">satp</span>（页表基址和分页模式）、<span class="code-inline">mtvec</span>（Trap 向量基址）。</p>
+      <p>CSRRS/CSRRC 的原子置位/清除设计使得修改 CSR 特定位而不影响其他位非常方便，无需读-改-写三步操作。</p>
+    </div>
+  </div>
+
+  <div id="tech-vector" class="tech-sub" style="display:none">
+    <div class="callout blue">
+      <span class="callout-icon">⚡</span>
+      <div>RISC-V 向量扩展（RVV）的设计理念是<strong>向量长度无关（Vector Length Agnostic）</strong>：同一段代码可以在 VLEN=128 的嵌入式核和 VLEN=1024 的高性能核上运行，不需要修改。这与 x86 SSE/AVX 每代新指令的方式截然不同。</div>
+    </div>
+    <div class="three-col">
+      <div class="info-card">
+        <h4>VLEN — 向量寄存器位宽</h4>
+        <p>由硬件实现决定，最小 128-bit，理论无上限。<span class="code-inline">vlenb</span> CSR 以字节为单位返回当前硬件的 VLEN。写代码时不应硬编码 VLEN 值。</p>
+      </div>
+      <div class="info-card blue">
+        <h4>LMUL — 寄存器分组系数</h4>
+        <p>LMUL 将多个向量寄存器组合为一个逻辑更宽的寄存器。LMUL=8 时每个逻辑寄存器占用 8 个物理寄存器，有效向量长度扩大 8 倍，但可用寄存器数量减少到 4 个。</p>
+      </div>
+      <div class="info-card amber">
+        <h4>SEW — 标准元素宽度</h4>
+        <p>每次向量操作的元素粒度：8 / 16 / 32 / 64 bit。由 <span class="code-inline">vtype</span> CSR 中的 vsew 字段控制，可在运行时动态切换。</p>
+      </div>
+    </div>
+    <div class="prose-block">
+      <h3>掩码操作</h3>
+      <p>v0 寄存器是唯一的掩码寄存器。几乎所有向量指令都支持 <span class="code-inline">.v</span>（不掩码）和 <span class="code-inline">.vvm</span>（以 v0 为掩码）变体。这使得 SIMD 条件计算可以用单条指令完成，避免标量分支带来的向量流水线中断。</p>
+    </div>
+  </div>
+
+  <div id="tech-memory" class="tech-sub" style="display:none">
+    <div class="callout amber">
+      <span class="callout-icon">⚠</span>
+      <div>RISC-V 使用<strong>宽松内存模型（RVWMO — RISC-V Weak Memory Ordering）</strong>，比 x86 的 TSO（Total Store Order）更弱。在多核程序中，如果不加 FENCE，不同核心观察到的内存操作顺序可能不同。</div>
+    </div>
+    <div class="two-col">
+      <div class="prose-block">
+        <h3>RVWMO 要点</h3>
+        <p>在 RVWMO 下，<strong>写操作的可见性不保证全局一致</strong>。Hart A 写入地址 X 后，Hart B 不一定立即能看到。程序员需要使用同步原语显式保序。</p>
+        <p>FENCE 指令控制可见性顺序。<span class="code-inline">FENCE r,w</span> 确保 FENCE 前的读操作在 FENCE 后的写操作之前对所有 hart 可见。</p>
+      </div>
+      <div class="prose-block">
+        <h3>关键指令</h3>
+        <p><span class="code-inline">FENCE</span>：通用内存屏障，参数控制对象（设备 I/O / 普通内存）和顺序方向（读/写）。</p>
+        <p><span class="code-inline">FENCE.I</span>：指令流屏障，确保写入指令内存后取指可见（I-cache 一致性）。运行 JIT 编译代码前必须执行。</p>
+        <p><span class="code-inline">LR/SC</span> 原子对和 <span class="code-inline">AMO</span> 指令（A 扩展）在总序中执行，提供更强的保序保证。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 开发 ═══════════════ -->
+<div id="page-dev" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 软件<span>开发生态</span></div>
+        <div class="page-subtitle">GCC · LLVM · QEMU · Spike · Linux · Hello World</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <span class="callout-icon">🚀</span>
+    <div>这个板块的目标：<strong>从零到第一个在 QEMU 里跑起来的 RISC-V 程序</strong>。按顺序读完，你会知道安装什么、编什么、怎么运行。</div>
+  </div>
+
+  <div class="tool-block">
+    <div class="tool-head">
+      <div class="tool-title">① GCC — riscv-gnu-toolchain</div>
+      <div class="tool-badges"><span class="spec-tag tag-green">成熟</span><span class="spec-tag tag-blue">首选工具链</span></div>
+    </div>
+    <div class="tool-body">
+      <div class="tool-desc">目前最稳定、覆盖最广的 RISC-V 工具链，支持裸机（newlib）和 Linux 目标（glibc）。Target triple 决定了编译目标：</div>
+      <div class="code-block">
+        <span class="comment"># Linux 目标（运行在 Linux 上）</span><br>
+        riscv64-unknown-linux-gnu-gcc hello.c -o hello<br><br>
+        <span class="comment"># 裸机目标（无 OS，MCU/FPGA）</span><br>
+        riscv32-unknown-elf-gcc hello.c -o hello.elf<br><br>
+        <span class="comment"># 指定 ISA 和 ABI（-march 和 -mabi 必须匹配）</span><br>
+        riscv64-linux-gnu-gcc <span class="flag">-march</span>=<span class="val">rv64gc</span> <span class="flag">-mabi</span>=<span class="val">lp64d</span> -O2 hello.c -o hello
+      </div>
+      <div class="tool-links">
+        <span class="tool-link" onclick="openLink('https://github.com/riscv-collab/riscv-gnu-toolchain')">GitHub</span>
+        <span class="tool-link" onclick="openLink('https://sourceware.org/gcc/onlinedocs/gcc/RISC-V-Options.html')">GCC -march 选项</span>
+        <span class="tool-link" onclick="openLink('https://github.com/riscv-non-isa/riscv-elf-psabi-doc')">ABI 文档</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-block">
+    <div class="tool-head">
+      <div class="tool-title">② LLVM / Clang</div>
+      <div class="tool-badges"><span class="spec-tag tag-green">Mainline</span><span class="spec-tag tag-blue">RVV Intrinsics</span></div>
+    </div>
+    <div class="tool-body">
+      <div class="tool-desc">LLVM RISC-V backend 于 LLVM 9.0 进入主线，现已成熟。对向量扩展（RVV）的支持包括 intrinsics API 和自动向量化。</div>
+      <div class="code-block">
+        <span class="comment"># Clang 编译，指定 RISC-V target</span><br>
+        clang <span class="flag">--target</span>=<span class="val">riscv64-linux-gnu</span> <span class="flag">-march</span>=<span class="val">rv64gcv</span> -O2 vec.c -o vec<br><br>
+        <span class="comment"># 使用 RVV intrinsics（头文件 riscv_vector.h）</span><br>
+        <span class="comment"># #include &lt;riscv_vector.h&gt;</span><br>
+        <span class="comment"># vfloat32m1_t va = vle32_v_f32m1(ptr, vl);</span>
+      </div>
+      <div class="tool-links">
+        <span class="tool-link" onclick="openLink('https://clang.llvm.org/docs/RISCVUsage.html')">Clang RISC-V 文档</span>
+        <span class="tool-link" onclick="openLink('https://github.com/riscv-non-isa/rvv-intrinsic-doc')">RVV Intrinsics 规范</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-block">
+    <div class="tool-head">
+      <div class="tool-title">③ QEMU — 最快上手路径</div>
+      <div class="tool-badges"><span class="spec-tag tag-green">System + User mode</span></div>
+    </div>
+    <div class="tool-body">
+      <div class="tool-desc">QEMU 是 RISC-V 开发的首选模拟器，支持完整系统仿真（跑 Linux）和用户态仿真（直接跑 RISC-V 二进制）。virt machine 是通用开发板，支持 VirtIO/PCIe/PLIC。</div>
+      <div class="code-block">
+        <span class="comment"># User-mode：直接运行 RISC-V 编译的程序（最简单）</span><br>
+        qemu-riscv64 ./hello<br><br>
+        <span class="comment"># System-mode：启动完整 Linux 系统</span><br>
+        qemu-system-riscv64 \<br>
+        &nbsp;&nbsp;<span class="flag">-M</span> <span class="val">virt</span> -m 2G \<br>
+        &nbsp;&nbsp;<span class="flag">-bios</span> <span class="val">fw_jump.elf</span> \<br>
+        &nbsp;&nbsp;<span class="flag">-kernel</span> <span class="val">Image</span> \<br>
+        &nbsp;&nbsp;<span class="flag">-append</span> <span class="val">"root=/dev/vda rw console=ttyS0"</span> \<br>
+        &nbsp;&nbsp;<span class="flag">-drive</span> <span class="val">file=rootfs.ext2,format=raw,id=hd0</span> \<br>
+        &nbsp;&nbsp;-nographic
+      </div>
+      <div class="tool-links">
+        <span class="tool-link" onclick="openLink('https://www.qemu.org/docs/master/system/target-riscv.html')">QEMU RISC-V 文档</span>
+        <span class="tool-link" onclick="openLink('https://github.com/qemu/qemu/tree/master/target/riscv')">源码</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-block">
+    <div class="tool-head">
+      <div class="tool-title">④ Spike — ISA 参考模拟器</div>
+      <div class="tool-badges"><span class="spec-tag tag-blue">权威参考</span></div>
+    </div>
+    <div class="tool-body">
+      <div class="tool-desc">Spike 是 RISC-V 的官方参考模拟器（由 Berkeley 维护），忠实实现 spec 定义的行为，常用于验证硬件实现的正确性。比 QEMU 慢，但行为严格按 spec，适合需要"以 spec 为准"的场景。</div>
+      <div class="code-block">
+        <span class="comment"># 用 Spike + pk（proxy kernel）运行裸机程序</span><br>
+        spike pk hello.elf<br><br>
+        <span class="comment"># 启用交互式调试</span><br>
+        spike <span class="flag">-d</span> pk hello.elf
+      </div>
+      <div class="tool-links">
+        <span class="tool-link" onclick="openLink('https://github.com/riscv-software-src/riscv-isa-sim')">GitHub (Spike)</span>
+        <span class="tool-link" onclick="openLink('https://github.com/riscv-software-src/riscv-pk')">GitHub (pk)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-block">
+    <div class="tool-head">
+      <div class="tool-title">⑤ RISC-V Linux</div>
+      <div class="tool-badges"><span class="spec-tag tag-green">Mainline v4.15+</span><span class="spec-tag tag-blue">RVA22/RVA23</span></div>
+    </div>
+    <div class="tool-body">
+      <div class="tool-desc">Linux RISC-V 支持自 v4.15（2018）合入主线。支持 SMP、KVM（H 扩展）、RISC-V Vector、BPF JIT、perf、eBPF。Ubuntu 24.04 支持 RVA22；Ubuntu 25.10 起要求 RVA23 Profile。</div>
+      <div class="tool-links">
+        <span class="tool-link" onclick="openLink('https://github.com/torvalds/linux/tree/master/arch/riscv')">arch/riscv 源码</span>
+        <span class="tool-link" onclick="openLink('https://wiki.ubuntu.com/RISC-V')">Ubuntu RISC-V</span>
+        <span class="tool-link" onclick="openLink('https://fedoraproject.org/wiki/Architectures/RISC-V')">Fedora RISC-V</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prose-block">
+    <h3>🖥 最小 Hello World（裸机，无 OS）</h3>
+    <div class="code-block">
+<span class="comment"># hello.s — 最小 RISC-V 裸机程序，在 QEMU virt 上通过 UART 输出</span>
+.section .text
+.global _start
+_start:
+    <span class="comment"># 写 'H' 到 UART0（virt machine 地址 0x10000000）</span>
+    li   a0, 0x10000000     <span class="comment"># UART base</span>
+    li   a1, 72             <span class="comment"># 'H'</span>
+    sb   a1, 0(a0)
+    <span class="comment"># ... 依此类推输出更多字符，或调用 C putchar</span>
+    j    .                  <span class="comment"># 无限循环</span>
+
+<span class="comment"># 编译并在 QEMU 运行</span>
+<span class="comment"># riscv64-unknown-elf-as hello.s -o hello.o</span>
+<span class="comment"># riscv64-unknown-elf-ld hello.o -o hello.elf</span>
+<span class="comment"># qemu-system-riscv64 -M virt -bios none -kernel hello.elf -nographic</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 硬件 ═══════════════ -->
+<div id="page-hw" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 硬件与<span>开源项目地图</span></div>
+        <div class="page-subtitle">不是名单，是场景地图 — 哪个适合你的需求</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <span class="callout-icon">🗺</span>
+    <div>下面的表格帮你回答："我的项目应该选哪个核？" 如果你要 <strong>FPGA 原型验证</strong>，首选 PicoRV32 或 VexRiscv；<strong>Linux SoC</strong> 选 CVA6 或 Rocket；<strong>MCU/工业</strong> 选 SweRV；<strong>学术高性能研究</strong> 选 BOOM。</div>
+  </div>
+
+  <div class="hw-table-wrap">
+    <table class="hw-table">
+      <thead>
+        <tr>
+          <th>项目名</th><th>组织</th><th>ISA</th><th>语言</th>
+          <th>适合场景</th><th>活跃</th><th>链接</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="hw-proj">PicoRV32</span><br><span class="hw-org">YosysHQ / Claire Wolf</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">独立开源</span></td>
+          <td><span class="spec-tag tag-green" style="font-size:9px">RV32IMC</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">Verilog</span></td>
+          <td>
+            <span class="use-tag good">FPGA</span><span class="use-tag good">教学</span><span class="use-tag good">嵌入式</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">代码极简（≈3000行），适合读懂并改造。顺序单发射，资源占用极小。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">维护中</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/YosysHQ/picorv32')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">CVA6 (Ariane)</span><br><span class="hw-org">ETH Zürich / OpenHW Group</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">OpenHW Group</span></td>
+          <td><span class="spec-tag tag-blue" style="font-size:9px">RV64GC</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">SystemVerilog</span></td>
+          <td>
+            <span class="use-tag good">Linux SoC</span><span class="use-tag good">ASIC</span><span class="use-tag">FPGA</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">乱序超标量，含 TLB/缓存/分支预测，已多次流片。CORE-V 生态旗舰核。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">活跃</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/openhwgroup/cva6')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">SweRV EH1/EL2/EH2</span><br><span class="hw-org">Western Digital / CHIPS Alliance</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">WD / 工业背景</span></td>
+          <td><span class="spec-tag tag-green" style="font-size:9px">RV32IMC</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">SystemVerilog</span></td>
+          <td>
+            <span class="use-tag good">MCU</span><span class="use-tag good">存储控制器</span><span class="use-tag">工业</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">WD 实际用于 SSD 控制器。EH1 双发射顺序 9 级流水，工业品质。</div>
+          </td>
+          <td><span class="hw-inactive"></span><span style="font-size:11px;color:var(--text3)">维护放缓</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/chipsalliance/Cores-SweRV')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">BOOM</span><br><span class="hw-org">UC Berkeley</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">学术 / Berkeley</span></td>
+          <td><span class="spec-tag tag-blue" style="font-size:9px">RV64GC</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">Chisel</span></td>
+          <td>
+            <span class="use-tag good">学术研究</span><span class="use-tag">高性能</span><span class="use-tag">ASIC</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">乱序超标量，与 Rocket Chip 生态集成，发表了大量顶会论文，学术界最常引用。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">活跃</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/riscv-boom/riscv-boom')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">Rocket Chip</span><br><span class="hw-org">UC Berkeley / CHIPS Alliance</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">Berkeley 生态</span></td>
+          <td><span class="spec-tag tag-blue" style="font-size:9px">RV64GC</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">Chisel</span></td>
+          <td>
+            <span class="use-tag good">SoC 生成器</span><span class="use-tag good">教学</span><span class="use-tag">ASIC</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">顺序 5 级流水，Tile-Link 互联，是 Chipyard 生态和 BOOM 的基础框架。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">活跃</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/chipsalliance/rocket-chip')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">VexRiscv</span><br><span class="hw-org">SpinalHDL</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">独立开源</span></td>
+          <td><span class="spec-tag tag-green" style="font-size:9px">RV32IM+</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">SpinalHDL</span></td>
+          <td>
+            <span class="use-tag good">FPGA</span><span class="use-tag good">可配置</span><span class="use-tag">嵌入式</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">插件化架构，可精细控制每个流水线阶段。FPGA 资源受限场景极为流行。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">活跃</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/SpinalHDL/VexRiscv')">GitHub →</span></td>
+        </tr>
+        <tr>
+          <td><span class="hw-proj">OpenC910 / C930</span><br><span class="hw-org">Alibaba DAMO Academy</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">阿里巴巴</span></td>
+          <td><span class="spec-tag tag-blue" style="font-size:9px">RV64GC+V</span></td>
+          <td><span style="font-size:11px;color:var(--text2)">Verilog</span></td>
+          <td>
+            <span class="use-tag good">服务器</span><span class="use-tag good">高性能</span>
+            <div style="font-size:10px;color:var(--text2);margin-top:4px">C910 开源，C930（2025）对齐 RVA23，支持云端服务器场景，16 核 2.5GHz。</div>
+          </td>
+          <td><span class="hw-active"></span><span style="font-size:11px;color:var(--text2)">活跃</span></td>
+          <td><span class="hw-link" onclick="openLink('https://github.com/T-head-Semi/openc910')">GitHub →</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider"></div>
+  <div style="font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:14px">// FPGA 上板入口</div>
+  <div class="two-col">
+    <div class="info-card" style="cursor:pointer" onclick="openLink('https://github.com/enjoy-digital/litex')">
+      <h4>LiteX SoC Builder</h4>
+      <p>快速在 Arty A7、Nexys Video 等 FPGA 上构建 RISC-V SoC，集成 UART/DDR/VirtIO。适合验证软件栈，几行 Python 即可生成完整 SoC。</p>
+    </div>
+    <div class="info-card blue" style="cursor:pointer" onclick="openLink('https://chipyard.readthedocs.io')">
+      <h4>Chipyard（UC Berkeley）</h4>
+      <p>基于 Rocket Chip/BOOM 的完整 SoC 设计框架，含仿真、FPGA 综合、ASIC 流片脚本，学术界最常用的端到端 RISC-V 设计平台。</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 最新动态 ═══════════════ -->
+<div id="page-news" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 最新<span>动态</span></div>
+        <div class="page-subtitle">产业新闻 · AI芯片 · 大公司支持 · 创业融资</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <span class="callout-icon">💡</span>
+    <div>每条新闻下方都会附上<strong>"这对普通学习者意味着什么"</strong>——因为产业新闻如果没有背景解读，读完往往不知道和自己有什么关系。</div>
+  </div>
+
+  <div class="news-toolbar">
+    <div class="news-tabs">
+      <button class="news-tab active" onclick="setNewsCategory('RISC-V news 2026',this)">综合动态</button>
+      <button class="news-tab" onclick="setNewsCategory('RISC-V AI chip accelerator 2026',this)">AI 芯片</button>
+      <button class="news-tab" onclick="setNewsCategory('RISC-V NVIDIA CUDA 2026',this)">NVIDIA/CUDA</button>
+      <button class="news-tab" onclick="setNewsCategory('RISC-V startup funding investment 2026',this)">创业融资</button>
+      <button class="news-tab" onclick="setNewsCategory('RISC-V China ecosystem 2026',this)">中国生态</button>
+    </div>
+    <button class="news-fetch" id="news-fetch-btn" onclick="fetchNews()">▶ AI 搜索最新</button>
+  </div>
+
+  <div class="news-panel" id="news-panel">
+    <div class="news-empty">
+      // 选择分类，点击"AI 搜索最新"<br>获取实时 RISC-V 动态
+    </div>
+  </div>
+
+  <div style="margin-top:12px;font-family:var(--mono);font-size:10px;color:var(--text3)">
+    // 内容由 Claude AI 实时检索生成，来源包括 EE Times、Phoronix、RISC-V International、The Register 等技术媒体
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 学习路径 ═══════════════ -->
+<div id="page-roadmap" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 学习<span>路径 Roadmap</span></div>
+        <div class="page-subtitle">三条路径 · 每步给资源 · 按背景选择</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="roadmap-tabs">
+    <div class="road-tab active" onclick="switchRoadmap('zero',this)">零基础入门</div>
+    <div class="road-tab" onclick="switchRoadmap('sw',this)">软件开发</div>
+    <div class="road-tab" onclick="switchRoadmap('hw',this)">硬件设计</div>
+  </div>
+
+  <div id="roadmap-zero" class="roadmap-path active">
+    <div class="road-step">
+      <div class="road-num">1</div>
+      <div class="road-content">
+        <div class="road-title">理解 RISC-V 是什么</div>
+        <div class="road-desc">读"入门"页面，了解 ISA 概念、RISC-V 的起源、和 ARM/x86 的区别。重点：理解开放 ISA 意味着什么。</div>
+        <div class="road-links"><span class="road-link" onclick="showPage('intro')">→ 入门页面</span><span class="road-link" onclick="openLink('https://riscv.org/about/')">→ riscv.org About</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">2</div>
+      <div class="road-content">
+        <div class="road-title">浏览 Unprivileged Spec 前几章</div>
+        <div class="road-desc">不需要全读，先读第 1 章（Introduction）和第 2 章（RV32I 基础指令）。目标是能认出基本指令格式和寄存器约定。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/riscv/riscv-isa-manual/releases/latest')">→ 下载 spec PDF</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">3</div>
+      <div class="road-content">
+        <div class="road-title">安装 RISC-V GCC 工具链 + QEMU</div>
+        <div class="road-desc">Ubuntu 下 <code style="font-family:var(--mono);font-size:11px;color:var(--accent)">apt install gcc-riscv64-linux-gnu qemu-user</code>，编译一个 Hello World，用 qemu-riscv64 运行。这一步验证环境正确。</div>
+        <div class="road-links"><span class="road-link" onclick="showPage('dev')">→ 开发页面（含命令）</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">4</div>
+      <div class="road-content">
+        <div class="road-title">了解常用扩展</div>
+        <div class="road-desc">读"技术细节"中的扩展表，重点理解 M/A/F/D/C 各解决什么问题。理解为什么 RV64GC 是 Linux 最低配置。</div>
+        <div class="road-links"><span class="road-link" onclick="showPage('tech')">→ 技术细节页面</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">5</div>
+      <div class="road-content">
+        <div class="road-title">在 QEMU 里跑 RISC-V Linux</div>
+        <div class="road-desc">使用 QEMU system mode 启动完整 Linux 系统。可以使用预建的 Ubuntu RISC-V 镜像，或者自己编译内核，体验完整的 RISC-V 系统栈。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://wiki.ubuntu.com/RISC-V')">→ Ubuntu RISC-V 镜像</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="roadmap-sw" class="roadmap-path" style="display:none">
+    <div class="road-step">
+      <div class="road-num">1</div>
+      <div class="road-content">
+        <div class="road-title">掌握 ABI 和调用约定</div>
+        <div class="road-desc">读 RISC-V psABI 规范，理解参数寄存器（a0–a7）、返回值（a0–a1）、保存寄存器（s0–s11）、临时寄存器（t0–t6）的分工。这是与汇编/C 混编的基础。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/riscv-non-isa/riscv-elf-psabi-doc')">→ psABI 文档</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">2</div>
+      <div class="road-content">
+        <div class="road-title">熟悉工具链（GCC + binutils）</div>
+        <div class="road-desc">重点掌握 -march/-mabi 参数组合，objdump 反汇编，nm 符号查看，readelf 分析 ELF 格式。理解交叉编译流程。</div>
+        <div class="road-links"><span class="road-link" onclick="showPage('dev')">→ 开发页面</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">3</div>
+      <div class="road-content">
+        <div class="road-title">使用 QEMU + GDB 调试</div>
+        <div class="road-desc">QEMU 内置 GDB stub，可通过 <code style="font-family:var(--mono);font-size:11px;color:var(--accent)">-s -S</code> 参数暂停启动，用 riscv64-gdb 连接调试。这是 RISC-V 软件调试的标准工作流。</div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">4</div>
+      <div class="road-content">
+        <div class="road-title">理解特权架构（写 OS 或驱动）</div>
+        <div class="road-desc">读 Privileged spec，重点看 Trap 处理、CSR 操作、页表格式。参考 xv6-riscv 项目（MIT 教学 OS），它是理解这些机制最好的实践代码。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/mit-pdos/xv6-riscv')">→ xv6-riscv</span><span class="road-link" onclick="openLink('https://github.com/riscv-software-src/opensbi')">→ OpenSBI</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">5</div>
+      <div class="road-content">
+        <div class="road-title">RISC-V Vector 编程（可选）</div>
+        <div class="road-desc">如果需要高性能计算/AI 推理，学习 RVV intrinsics API，使用 QEMU 的 V 扩展模拟运行。参考 RISC-V 官方 intrinsics 规范。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/riscv-non-isa/rvv-intrinsic-doc')">→ RVV Intrinsics 规范</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="roadmap-hw" class="roadmap-path" style="display:none">
+    <div class="road-step">
+      <div class="road-num">1</div>
+      <div class="road-content">
+        <div class="road-title">深读 Unprivileged Spec（从指令编码开始）</div>
+        <div class="road-desc">硬件实现者需要理解每条指令的精确编码格式（R/I/S/B/U/J 型）、边界行为（misaligned access、overflow 行为），以及 RVWMO 内存模型对硬件的要求。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/riscv/riscv-isa-manual/releases/latest')">→ Unprivileged Spec</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">2</div>
+      <div class="road-content">
+        <div class="road-title">读 PicoRV32 源码</div>
+        <div class="road-desc">PicoRV32 约 3000 行 Verilog，是理解 RISC-V 微架构最清晰的代码。顺序读完，理解流水线每个阶段做什么，以及如何处理 CSR、异常、load/store 对齐。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/YosysHQ/picorv32')">→ PicoRV32</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">3</div>
+      <div class="road-content">
+        <div class="road-title">在 FPGA 上运行 PicoRV32</div>
+        <div class="road-desc">使用 LiteX 或手写 SoC，将 PicoRV32 综合到 Arty A7 等 FPGA 上，通过 UART 与之通信，运行裸机程序。这一步验证你对 RTL 和 ISA 的理解。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/enjoy-digital/litex')">→ LiteX</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">4</div>
+      <div class="road-content">
+        <div class="road-title">研究 CVA6 或 BOOM</div>
+        <div class="road-desc">进阶到乱序处理器设计：分支预测器、ROB、发射队列、Load/Store Unit。CVA6 代码比 BOOM 更易读；BOOM 有大量论文支撑，适合研究分支预测和 ILP。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://github.com/openhwgroup/cva6')">→ CVA6</span><span class="road-link" onclick="openLink('https://github.com/riscv-boom/riscv-boom')">→ BOOM</span></div>
+      </div>
+    </div>
+    <div class="road-step">
+      <div class="road-num">5</div>
+      <div class="road-content">
+        <div class="road-title">学习 Chipyard / 走向 ASIC 流片</div>
+        <div class="road-desc">Chipyard 提供从 RTL 到 ASIC 流片（通过 OpenROAD 或 Cadence）的完整框架。Sky130 工艺节点可以免费流片（MPW 计划）。</div>
+        <div class="road-links"><span class="road-link" onclick="openLink('https://chipyard.readthedocs.io')">→ Chipyard 文档</span><span class="road-link" onclick="openLink('https://efabless.com/open_shuttle_program')">→ MPW 开放流片</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ 对比 ═══════════════ -->
+<div id="page-compare" class="page">
+<div class="page-inner">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">// 对比与<span>选型</span></div>
+        <div class="page-subtitle">哪个更适合我？ — 回答这个问题</div>
+      </div>
+      <button class="back-btn" onclick="showHome()">← 返回首页</button>
+    </div>
+  </div>
+
+  <div class="cmp-section">
+    <div class="cmp-title">RISC-V vs ARM vs x86</div>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr><th>维度</th><th>RISC-V</th><th>ARM</th><th>x86</th></tr></thead>
+        <tbody>
+          <tr><td>ISA 授权</td><td><span class="cmp-best">完全开放，免费</span></td><td><span class="cmp-ok">商业授权，按产品付费</span></td><td><span class="cmp-bad">Intel/AMD 私有，无公开授权</span></td></tr>
+          <tr><td>指令集风格</td><td><span class="cmp-best">纯 RISC，极简固定格式</span></td><td><span class="cmp-ok">RISC，但有 CISC 遗留</span></td><td><span class="cmp-bad">CISC，变长指令，历史包袱重</span></td></tr>
+          <tr><td>模块化</td><td><span class="cmp-best">高度模块化，按需组合扩展</span></td><td><span class="cmp-ok">有 Profile，但不如 RISC-V 灵活</span></td><td><span class="cmp-bad">扩展(SSE/AVX等)向后兼容压力大</span></td></tr>
+          <tr><td>软件生态</td><td><span class="cmp-bad">成长中，主流工具已支持</span></td><td><span class="cmp-best">成熟，Android/iOS/Apple Silicon</span></td><td><span class="cmp-best">最成熟，Windows/Linux 主力</span></td></tr>
+          <tr><td>嵌入式/IoT</td><td><span class="cmp-best">极适合，可裁剪到极小</span></td><td><span class="cmp-ok">Cortex-M 系列成熟</span></td><td><span class="cmp-bad">功耗高，不适合</span></td></tr>
+          <tr><td>服务器/HPC</td><td><span class="cmp-ok">快速追赶，2025 年有竞争力产品</span></td><td><span class="cmp-ok">AWS Graviton，高效能</span></td><td><span class="cmp-best">主流，Intel Xeon / AMD EPYC</span></td></tr>
+          <tr><td>适合学习架构</td><td><span class="cmp-best">最适合，spec 简洁，开源实现多</span></td><td><span class="cmp-ok">spec 可查，但授权限制</span></td><td><span class="cmp-bad">spec 复杂，历史遗留多</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cmp-section">
+    <div class="cmp-title">RV32I vs RV64I</div>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr><th>维度</th><th>RV32I</th><th>RV64I</th></tr></thead>
+        <tbody>
+          <tr><td>地址/寄存器宽度</td><td>32-bit</td><td>64-bit</td></tr>
+          <tr><td>寻址空间</td><td>4 GB</td><td>16 EB（实际由页表决定）</td></tr>
+          <tr><td>额外指令</td><td>基础</td><td>新增 LD/SD/LWU 和 *W（字操作）变体</td></tr>
+          <tr><td>ABI</td><td>ilp32 / ilp32f / ilp32d</td><td>lp64 / lp64f / lp64d</td></tr>
+          <tr><td>Linux 支持</td><td><span class="cmp-ok">有限支持，非主线</span></td><td><span class="cmp-best">主线完整支持</span></td></tr>
+          <tr><td>适合场景</td><td>MCU · 嵌入式 · FPGA · IoT</td><td>服务器 · 应用处理器 · Linux 开发</td></tr>
+          <tr><td>代表实现</td><td>PicoRV32, SweRV, VexRiscv</td><td>CVA6, BOOM, Rocket, SiFive P/U 系列</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cmp-section">
+    <div class="cmp-title">开源核对比：PicoRV32 vs CVA6 vs SweRV vs BOOM</div>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr><th>维度</th><th>PicoRV32</th><th>CVA6</th><th>SweRV EH1</th><th>BOOM</th></tr></thead>
+        <tbody>
+          <tr><td>架构</td><td>顺序单发射</td><td>乱序超标量</td><td>双发射顺序</td><td>乱序超标量</td></tr>
+          <tr><td>ISA</td><td>RV32IMC</td><td>RV64GC</td><td>RV32IMC</td><td>RV64GC</td></tr>
+          <tr><td>代码量</td><td><span class="cmp-best">极小（≈3k行）</span></td><td>大（≈100k行）</td><td>中（≈50k行）</td><td>大（≈80k行）</td></tr>
+          <tr><td>Linux 运行</td><td>不支持</td><td><span class="cmp-best">完整支持</span></td><td>不支持</td><td><span class="cmp-best">完整支持</span></td></tr>
+          <tr><td>适合教学</td><td><span class="cmp-best">极佳</span></td><td>可以</td><td>一般</td><td>论文居多</td></tr>
+          <tr><td>工业背景</td><td>个人项目</td><td>OpenHW 基金会</td><td><span class="cmp-best">Western Digital 实际产品</span></td><td>Berkeley 学术</td></tr>
+          <tr><td>HDL 语言</td><td>Verilog</td><td>SystemVerilog</td><td>SystemVerilog</td><td>Chisel</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cmp-section">
+    <div class="cmp-title">模拟器：QEMU vs Spike</div>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr><th>维度</th><th>QEMU</th><th>Spike</th></tr></thead>
+        <tbody>
+          <tr><td>速度</td><td><span class="cmp-best">快（JIT 翻译）</span></td><td>慢（解释执行）</td></tr>
+          <tr><td>spec 符合性</td><td>一般（功能正确但有偏差）</td><td><span class="cmp-best">最高（官方参考实现）</span></td></tr>
+          <tr><td>适合跑 Linux</td><td><span class="cmp-best">是</span></td><td>需要 pk，功能有限</td></tr>
+          <tr><td>适合验证硬件</td><td>一般</td><td><span class="cmp-best">是（以 spike 为准）</span></td></tr>
+          <tr><td>调试支持</td><td>GDB stub，功能完整</td><td>内置交互式调试，更底层</td></tr>
+          <tr><td>结论</td><td>日常开发和跑系统用这个</td><td>需要确认指令行为是否符合 spec 时用这个</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ── 导航 ──
+function showHome() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  document.querySelectorAll('.topnav a').forEach((a,i) => { if(i===0) a.classList.add('active'); else a.classList.remove('active'); });
+}
+
+const pageMap = {intro:1,specs:2,tech:3,dev:4,hw:5,news:6,roadmap:7,compare:8};
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.topnav a').forEach((a,i) => {
+    a.classList.toggle('active', i === pageMap[id]);
+  });
+  window.scrollTo(0,0);
+}
+
+function openLink(url) {
+  window.open(url,'_blank');
+}
+
+// ── 技术子标签 ──
+function showTechSub(id, el) {
+  document.querySelectorAll('.tech-sub').forEach(s => s.style.display='none');
+  document.getElementById('tech-'+id).style.display='block';
+  document.querySelectorAll('#tech-subnav .sub-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── 路径切换 ──
+function switchRoadmap(id, el) {
+  document.querySelectorAll('.roadmap-path').forEach(p => p.style.display='none');
+  document.getElementById('roadmap-'+id).style.display='block';
+  document.querySelectorAll('.road-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── 新闻 ──
+let newsTopic = 'RISC-V news 2026';
+function setNewsCategory(topic, el) {
+  newsTopic = topic;
+  document.querySelectorAll('.news-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function fetchNews() {
+  const btn = document.getElementById('news-fetch-btn');
+  const panel = document.getElementById('news-panel');
+  btn.disabled = true;
+  btn.textContent = '⟳ 搜索中...';
+
+  panel.innerHTML = '<div class="news-loading"><div class="loading-dots"><span>●</span> <span>●</span> <span>●</span></div><br>正在搜索: ' + newsTopic + '</div>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        tools: [{type:'web_search_20250305',name:'web_search'}],
+        system: 'You are a RISC-V news aggregator for technical readers. Search for the given topic and return ONLY a JSON array, no markdown backticks, no explanation. Each item must have: {"headline":"English headline as found","summary":"2-3 sentence summary in Chinese","meaning":"1 sentence in Chinese explaining what this means for a RISC-V learner or developer","source":"source name","url":"url"}. Return 5-6 items as a raw JSON array starting with [ and ending with ].',
+        messages: [{role:'user',content:'Search for recent news about: '+newsTopic+'. Return raw JSON array of 5-6 results.'}]
+      })
+    });
+
+    const data = await res.json();
+    let text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    let items = [];
+    try {
+      const s = text.indexOf('['), e = text.lastIndexOf(']');
+      if(s>=0&&e>s) items = JSON.parse(text.substring(s,e+1));
+    } catch(e){}
+
+    if(!items.length) {
+      panel.innerHTML = '<div class="news-empty">// 暂无结果，请重试</div>';
+    } else {
+      const catColors = {
+        '综合动态':'var(--accent)','AI 芯片':'var(--purple)',
+        'NVIDIA/CUDA':'var(--teal)','创业融资':'var(--amber)','中国生态':'var(--red)'
+      };
+      const catName = document.querySelector('.news-tab.active')?.textContent || '动态';
+      const color = catColors[catName] || 'var(--accent)';
+      panel.innerHTML = items.map(item => `
+        <div class="news-item" onclick="${item.url?"openLink('"+item.url+"')":''}" >
+          <div class="news-category" style="color:${color}">[${catName}]</div>
+          <div class="news-headline">${item.headline||''}</div>
+          <div class="news-summary">${item.summary||''}</div>
+          ${item.meaning?`<div class="news-meaning">💡 对你意味着：${item.meaning}</div>`:''}
+          <div class="news-source">// 来源：${item.source||'unknown'}</div>
+        </div>
+      `).join('');
+    }
+  } catch(err) {
+    panel.innerHTML = '<div class="news-empty">// 请求出错：' + err.message + '</div>';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ AI 搜索最新';
+}
+</script>
+</body>
+</html>
